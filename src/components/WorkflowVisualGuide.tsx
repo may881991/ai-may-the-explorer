@@ -1,170 +1,150 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
-import { AI_WORKFLOW_01_SLIDES } from '../lib/illustrations.ts';
+import { ArrowDown, Maximize2, X } from 'lucide-react';
+import {
+  AI_WORKFLOW_01_STEPS,
+  type WorkflowStepSlide,
+} from '../lib/illustrations.ts';
 import { useLocale } from '../lib/i18n.tsx';
 
 export function WorkflowVisualGuide() {
   const { locale } = useLocale();
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [zoomOpen, setZoomOpen] = useState(false);
-
-  const slides = AI_WORKFLOW_01_SLIDES;
-  const activeSlide = slides[activeIndex];
-
-  const handlePrev = () => {
-    setActiveIndex((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
-  };
-
-  const handleNext = () => {
-    setActiveIndex((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
-  };
+  const [zoomedStep, setZoomedStep] = useState<WorkflowStepSlide | null>(null);
 
   const heading =
     locale === 'my'
-      ? 'AI Workflow 01 — အဆင့် (၄) ဆင့် ရုပ်ပုံလမ်းညွှန်'
-      : 'AI Workflow 01 — 4-Step Visual Guide';
+      ? 'AI Workflow 01 — အဆင့် (၄) ဆင့် လမ်းညွှန်'
+      : 'AI Workflow 01 — 4-Step Walkthrough';
   const subtitle =
     locale === 'my'
-      ? 'အောက်ပါ ရုပ်ပုံလမ်းညွှန် အဆင့် ၁ မှ ၄ အထိ ကြည့်ရှုပြီး ကိုယ်ပိုင် Resume ကို အဆင့်လိုက် တည်ဆောက်နိုင်ပါသည်။'
-      : 'Browse the visual walkthrough from overview through Step 1 to Step 4 before copying the prompts below.';
+      ? 'အောက်ပါ အဆင့် ၁ မှ ၄ အထိ ပုံနှင့် ရှင်းလင်းချက်များကို အစဉ်လိုက် ဖတ်ရှုပြီး ကိုယ်ပိုင် Resume ကို တည်ဆောက်နိုင်ပါသည်။'
+      : 'Follow each step below with its visual guide and instructions to build your own polished resume.';
 
   return (
     <section
       aria-labelledby="workflow-visual-guide-heading"
-      className="rounded-2xl bg-[#FAF7F2] border border-[#263D75]/12 p-6 sm:p-8 space-y-6"
+      className="space-y-8"
     >
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#263D75]/10">
-        <div className="space-y-1.5">
-          <p className="text-xs font-semibold text-[#9E4E16] tabular-nums">
-            AI Workflow 01 · {activeIndex + 1} / {slides.length}
-          </p>
-          <h2
-            id="workflow-visual-guide-heading"
-            className="font-display text-2xl font-bold text-[#263D75]"
-          >
-            {heading}
-          </h2>
-          <p className="text-sm text-[#18264A]/75 leading-relaxed max-w-2xl">
-            {subtitle}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handlePrev}
-            aria-label={locale === 'my' ? 'ယခင်ပုံ' : 'Previous slide'}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-[#263D75]/20 bg-[#F5F0E8] text-[#263D75] hover:bg-[#263D75]/8 transition-colors cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label={locale === 'my' ? 'နောက်ပုံ' : 'Next slide'}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-[#263D75]/20 bg-[#F5F0E8] text-[#263D75] hover:bg-[#263D75]/8 transition-colors cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" aria-hidden="true" />
-          </button>
-        </div>
+      <div className="pb-5 border-b border-[#263D75]/12 space-y-2 max-w-2xl">
+        <p className="text-xs font-semibold text-[#9E4E16]">
+          AI Workflow 01 · Resume Building
+        </p>
+        <h2
+          id="workflow-visual-guide-heading"
+          className="font-display text-2xl sm:text-3xl font-bold text-[#263D75]"
+        >
+          {heading}
+        </h2>
+        <p className="text-sm sm:text-base text-[#18264A]/75 leading-relaxed">
+          {subtitle}
+        </p>
       </div>
 
-      {/* Step selector tabs */}
-      <div
-        role="tablist"
-        aria-label="Workflow slides"
-        className="flex flex-wrap items-center gap-2"
-      >
-        {slides.map((slide, idx) => {
-          const isCurrent = idx === activeIndex;
+      {/* All 4 Steps Displayed Clearly with Image + Text */}
+      <ol className="space-y-8">
+        {AI_WORKFLOW_01_STEPS.map((item, idx) => {
+          const title = locale === 'my' ? item.titleMy : item.titleEn;
+          const paragraphs =
+            locale === 'my' ? item.paragraphsMy : item.paragraphsEn;
+          const output = locale === 'my' ? item.outputMy : item.outputEn;
+          const alt = locale === 'my' ? item.altMy : item.altEn;
+          const stepLabel = locale === 'my' ? item.labelMy : item.labelEn;
+          const imageOnRight = idx % 2 === 1;
+
           return (
-            <button
-              key={slide.id}
-              type="button"
-              role="tab"
-              aria-selected={isCurrent}
-              onClick={() => setActiveIndex(idx)}
-              className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                isCurrent
-                  ? 'bg-[#263D75] text-[#FAF7F2]'
-                  : 'bg-[#F5F0E8] text-[#263D75] border border-[#263D75]/15 hover:bg-[#263D75]/6'
-              }`}
+            <li
+              key={item.id}
+              className="rounded-2xl bg-[#FAF7F2] border border-[#263D75]/12 overflow-hidden"
             >
-              {locale === 'my' ? slide.labelMy : slide.labelEn}
-            </button>
+              <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                {/* Step Visual */}
+                <div
+                  className={`lg:col-span-5 bg-[#F7F3EA] p-4 sm:p-5 flex items-center justify-center border-b lg:border-b-0 border-[#263D75]/10 ${
+                    imageOnRight
+                      ? 'lg:order-2 lg:border-l'
+                      : 'lg:order-1 lg:border-r'
+                  }`}
+                >
+                  <div className="relative w-full max-w-[340px] rounded-xl overflow-hidden border border-[#263D75]/12 bg-[#F7F3EA]">
+                    <img
+                      src={item.src}
+                      alt={alt}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-auto block"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setZoomedStep(item)}
+                      aria-label={
+                        locale === 'my'
+                          ? `${title} ပုံကြီးချဲ့ကြည့်ရန်`
+                          : `Zoom ${title}`
+                      }
+                      className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#263D75]/90 text-[#FAF7F2] text-xs font-medium hover:bg-[#263D75] transition-colors cursor-pointer"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{locale === 'my' ? 'ချဲ့ကြည့်မည်' : 'Zoom'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Step Text */}
+                <div
+                  className={`lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center space-y-5 ${
+                    imageOnRight ? 'lg:order-1' : 'lg:order-2'
+                  }`}
+                >
+                  <div className="space-y-2">
+                    <p className="font-display text-xs font-bold text-[#9E4E16] tabular-nums">
+                      {stepLabel}
+                    </p>
+                    <h3 className="font-display text-xl sm:text-2xl font-bold text-[#263D75] leading-snug">
+                      {title}
+                    </h3>
+                  </div>
+
+                  <div className="space-y-3 text-base text-[#18264A]/85 leading-relaxed max-w-xl">
+                    {paragraphs.map((line, pIdx) => (
+                      <p key={pIdx}>{line}</p>
+                    ))}
+                  </div>
+
+                  <div className="pt-4 border-t border-[#263D75]/10 flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-xs sm:text-sm font-semibold text-[#263D75]">
+                      {output}
+                    </p>
+
+                    {item.step === 2 && (
+                      <a
+                        href="#ready-prompts"
+                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#9E4E16] hover:underline underline-offset-4 whitespace-nowrap"
+                      >
+                        <span>
+                          {locale === 'my'
+                            ? 'Ready-to-Use Prompts များကြည့်ရန်'
+                            : 'Jump to Ready-to-Use Prompts'}
+                        </span>
+                        <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </li>
           );
         })}
-      </div>
-
-      {/* Active Slide Stage + Thumbnail Strip */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 flex flex-col items-center">
-          <div className="relative w-full max-w-[460px] rounded-2xl overflow-hidden border border-[#263D75]/15 bg-[#F7F3EA]">
-            <img
-              src={activeSlide.src}
-              alt={locale === 'my' ? activeSlide.altMy : activeSlide.altEn}
-              referrerPolicy="no-referrer"
-              className="w-full h-auto block"
-            />
-            <button
-              type="button"
-              onClick={() => setZoomOpen(true)}
-              aria-label={
-                locale === 'my' ? 'ပုံကြီးချဲ့ကြည့်ရန်' : 'Expand slide'
-              }
-              className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#263D75]/90 text-[#FAF7F2] text-xs font-medium hover:bg-[#263D75] transition-colors cursor-pointer"
-            >
-              <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{locale === 'my' ? 'ချဲ့ကြည့်မည်' : 'Zoom'}</span>
-            </button>
-          </div>
-          <p className="mt-3 text-sm font-medium text-[#263D75] text-center">
-            {locale === 'my' ? activeSlide.titleMy : activeSlide.titleEn}
-          </p>
-        </div>
-
-        {/* All 5 Slide Thumbnails */}
-        <div className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-3">
-          {slides.map((slide, idx) => {
-            const isCurrent = idx === activeIndex;
-            return (
-              <button
-                key={slide.id}
-                type="button"
-                onClick={() => setActiveIndex(idx)}
-                className={`group text-left rounded-xl overflow-hidden border transition-all cursor-pointer bg-[#F7F3EA] ${
-                  isCurrent
-                    ? 'border-[#263D75] ring-2 ring-[#263D75]'
-                    : 'border-[#263D75]/15 hover:border-[#263D75]/45'
-                }`}
-              >
-                <div className="aspect-[4/5] w-full overflow-hidden">
-                  <img
-                    src={slide.src}
-                    alt={locale === 'my' ? slide.altMy : slide.altEn}
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <div className="px-2.5 py-2 bg-[#FAF7F2] border-t border-[#263D75]/10">
-                  <p className="text-xs font-semibold text-[#263D75] truncate">
-                    {locale === 'my' ? slide.labelMy : slide.labelEn}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      </ol>
 
       {/* Fullscreen Zoom Modal */}
-      {zoomOpen && (
+      {zoomedStep && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={locale === 'my' ? activeSlide.titleMy : activeSlide.titleEn}
-          onClick={() => setZoomOpen(false)}
+          aria-label={
+            locale === 'my' ? zoomedStep.titleMy : zoomedStep.titleEn
+          }
+          onClick={() => setZoomedStep(null)}
           className="fixed inset-0 z-50 bg-[#18264A]/85 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
         >
           <div
@@ -173,11 +153,11 @@ export function WorkflowVisualGuide() {
           >
             <div className="w-full flex items-center justify-between text-[#FAF7F2]">
               <p className="text-sm font-medium truncate pr-4">
-                {locale === 'my' ? activeSlide.titleMy : activeSlide.titleEn}
+                {locale === 'my' ? zoomedStep.titleMy : zoomedStep.titleEn}
               </p>
               <button
                 type="button"
-                onClick={() => setZoomOpen(false)}
+                onClick={() => setZoomedStep(null)}
                 aria-label="Close"
                 className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#FAF7F2]/15 text-[#FAF7F2] hover:bg-[#FAF7F2]/25 cursor-pointer"
               >
@@ -185,8 +165,8 @@ export function WorkflowVisualGuide() {
               </button>
             </div>
             <img
-              src={activeSlide.src}
-              alt={locale === 'my' ? activeSlide.altMy : activeSlide.altEn}
+              src={zoomedStep.src}
+              alt={locale === 'my' ? zoomedStep.altMy : zoomedStep.altEn}
               referrerPolicy="no-referrer"
               className="max-h-[80vh] w-auto rounded-2xl object-contain bg-[#F7F3EA]"
             />

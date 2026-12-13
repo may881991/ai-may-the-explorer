@@ -9,6 +9,9 @@ import { IllustrationFrame } from '../components/IllustrationFrame.tsx';
 import { FeaturedResourceSpotlight } from '../components/FeaturedResourceSpotlight.tsx';
 import { ResourceCard } from '../components/ResourceCard.tsx';
 
+// Temporarily hidden while the library grows; set to true to show the full Browse section by default.
+const SHOW_BROWSE_LIBRARY_SECTION = false;
+
 export function ResourcesLibraryPage() {
   const { locale, t } = useLocale();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -106,6 +109,7 @@ export function ResourcesLibraryPage() {
   );
 
   const isFiltered = selectedCategory !== 'all' || debouncedQuery.length > 0;
+  const showBrowseLibrary = SHOW_BROWSE_LIBRARY_SECTION || isFiltered;
 
   const handleResetFilters = () => {
     setSelectedCategory('all');
@@ -115,10 +119,12 @@ export function ResourcesLibraryPage() {
 
   const handleSelectCategory = (slug: string) => {
     setSelectedCategory(slug);
-    const section = document.getElementById('library-grid');
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    window.requestAnimationFrame(() => {
+      const section = document.getElementById('library-grid');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
   };
 
   return (
@@ -199,16 +205,54 @@ export function ResourcesLibraryPage() {
       </section>
 
       {/* Featured Resource Spotlight (shown above the grid when browsing unfiltered) */}
+      {!showBrowseLibrary && loading && (
+        <div
+          aria-live="polite"
+          className="rounded-3xl bg-[#FAF7F2] border border-[#263D75]/10 p-8 sm:p-10 animate-pulse space-y-4"
+        >
+          <div className="h-4 w-36 bg-[#263D75]/10 rounded" />
+          <div className="h-8 w-2/3 bg-[#263D75]/12 rounded" />
+          <div className="h-4 w-full max-w-xl bg-[#263D75]/8 rounded" />
+          <div className="h-11 w-48 bg-[#263D75]/10 rounded-xl mt-4" />
+        </div>
+      )}
+
+      {!showBrowseLibrary && !loading && error && (
+        <div
+          role="alert"
+          className="rounded-2xl bg-[#FAF7F2] border border-[#9E4E16]/30 p-8 text-center space-y-4"
+        >
+          <div className="w-11 h-11 rounded-xl bg-[#E58A49]/20 text-[#9E4E16] flex items-center justify-center mx-auto">
+            <AlertCircle className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div className="space-y-1.5 max-w-md mx-auto">
+            <h3 className="font-display text-lg font-bold text-[#263D75]">
+              {t.library.errorTitle}
+            </h3>
+            <p className="text-sm text-[#18264A]/75">{error}</p>
+          </div>
+          <button
+            type="button"
+            onClick={loadLibrary}
+            className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[42px] rounded-xl bg-[#263D75] text-[#FAF7F2] text-sm font-medium hover:bg-[#1E3160] transition-colors cursor-pointer"
+          >
+            <RefreshCw className="w-4 h-4" aria-hidden="true" />
+            <span>{t.library.retry}</span>
+          </button>
+        </div>
+      )}
+
       {!loading && !error && !isFiltered && featuredResource && (
         <FeaturedResourceSpotlight resource={featuredResource} />
       )}
 
-      {/* Main Library Section: Filters + Grid */}
-      <section
-        id="library-grid"
-        aria-labelledby="library-section-heading"
-        className="space-y-7 scroll-mt-24"
-      >
+      {/* Main Library Section: Filters + Grid (temporarily hidden unless searching/filtering) */}
+      {showBrowseLibrary && (
+        <section
+          id="library-grid"
+          aria-labelledby="library-section-heading"
+          className="space-y-7 scroll-mt-24"
+        >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[#263D75]/12">
           <h2
             id="library-section-heading"
@@ -364,7 +408,8 @@ export function ResourcesLibraryPage() {
             ))}
           </div>
         )}
-      </section>
+        </section>
+      )}
 
       {/* Six Curated Categories Directory */}
       {categories.length > 0 && (

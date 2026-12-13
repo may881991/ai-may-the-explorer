@@ -8,73 +8,106 @@ export const HERO_ILLUSTRATION = {
     'မှတ်စုစာအုပ်၊ သံလိုက်အိမ်မြှောင်၊ Prompt ကတ်များနှင့် သဘာဝအရွက်များ ပါဝင်သော စာကြည့်စားပွဲ ပန်းချီပုံ။',
 };
 
-export interface WorkflowSlide {
+export interface WorkflowStepSlide {
+  step: number;
   id: string;
   src: string;
   labelEn: string;
   labelMy: string;
   titleEn: string;
   titleMy: string;
+  paragraphsEn: string[];
+  paragraphsMy: string[];
+  outputEn: string;
+  outputMy: string;
   altEn: string;
   altMy: string;
 }
 
-export const AI_WORKFLOW_01_SLIDES: WorkflowSlide[] = [
+export const AI_WORKFLOW_01_STEPS: WorkflowStepSlide[] = [
   {
-    id: 'cover',
-    src: '/assets/aistudio/AI_Workflow-01_00a2ee43.jpeg',
-    labelEn: 'Overview',
-    labelMy: 'အကျဉ်းချုပ်',
-    titleEn: 'AI Workflow 01: Build Your Own Resume with AI (4 Steps)',
-    titleMy: 'AI Workflow 01 — ကိုယ်ပိုင် Resume တစ်ခုကို AI နဲ့ တည်ဆောက်ကြမယ် (အဆင့် ၄ ဆင့်)',
-    altEn:
-      'AI Workflow 01 Resume Building cover slide: 4 steps to build your own professional resume with AI by May The Explorer.',
-    altMy:
-      'AI Workflow 01 Resume Building မျက်နှာဖုံးပုံ — ရိုးရှင်းတဲ့ အဆင့် ၄ ဆင့်နဲ့ ကိုယ်ပိုင် Professional Resume ဖန်တီးနည်း။',
-  },
-  {
+    step: 1,
     id: 'step-1',
     src: '/assets/aistudio/Step-1_d00eef7b.jpeg',
-    labelEn: 'Step 1',
-    labelMy: 'အဆင့် ၁',
-    titleEn: 'Step 1 — Build Your Personal Career Data',
+    labelEn: 'Step 1 of 4',
+    labelMy: 'အဆင့် ၁ / ၄',
+    titleEn: 'STEP 1 — Build Your Personal Data',
     titleMy: 'STEP 1 — ကိုယ့်ရဲ့ Data ကို တည်ဆောက်မယ်',
+    paragraphsEn: [
+      'Even if you do not have a resume yet, that is completely fine.',
+      'Gather your education, work experience, projects, skills, and achievements in one place.',
+    ],
+    paragraphsMy: [
+      'Resume မရှိသေးလည်း ပြဿနာမရှိပါဘူး။',
+      'ကိုယ့်ရဲ့ ပညာရေး၊ အလုပ်အတွေ့အကြုံ၊ Project၊ Skill နဲ့ Achievement တွေကို စုစည်းမယ်။',
+    ],
+    outputEn: 'Output: Personal Career Profile',
+    outputMy: 'Output: Personal Career Profile',
     altEn:
       'Step 1 of 4: Gather your education, work experience, projects, skills, and achievements into a Personal Career Profile.',
     altMy:
       'အဆင့် ၁ — ပညာရေး၊ အလုပ်အတွေ့အကြုံ၊ Project၊ Skill နဲ့ Achievement များကို Personal Career Profile အဖြစ် စုစည်းခြင်း။',
   },
   {
+    step: 2,
     id: 'step-2',
     src: '/assets/aistudio/Step-2_72f5768c.jpeg',
-    labelEn: 'Step 2',
-    labelMy: 'အဆင့် ၂',
-    titleEn: 'Step 2 — Use These Ready-to-Use AI Prompts',
-    titleMy: 'STEP 2 — ဒီ Prompt တွေကို အသုံးပြုပါ',
+    labelEn: 'Step 2 of 4',
+    labelMy: 'အဆင့် ၂ / ၄',
+    titleEn: 'STEP 2 — Build Your Resume with Prompts',
+    titleMy: 'STEP 2 — Prompt တွေနဲ့ Resume တည်ဆောက်မယ်။',
+    paragraphsEn: [
+      'Plenty of ready-to-use prompts are included right below so you can copy and get started immediately.',
+    ],
+    paragraphsMy: [
+      'Ready-to-Use Prompts တွေလည်း အများကြီးထည့်ပေးထားပါတယ်။',
+    ],
+    outputEn: 'Output: Ready-to-use AI Prompt',
+    outputMy: 'Output: Ready-to-use AI Prompt',
     altEn:
-      'Step 2 of 4: Copy the structured AI prompt templates to organize your real career data clearly.',
+      'Step 2 of 4: Copy the ready-to-use AI prompt templates to organize your real career data clearly.',
     altMy:
       'အဆင့် ၂ — ကိုယ့်ရဲ့ Data ကို AI က စနစ်တကျ စုစည်းပေးဖို့ ပေးထားတဲ့ Prompt များကို အသုံးပြုခြင်း။',
   },
   {
+    step: 3,
     id: 'step-3',
     src: '/assets/aistudio/Step-3_2938bcb7.jpeg',
-    labelEn: 'Step 3',
-    labelMy: 'အဆင့် ၃',
-    titleEn: 'Step 3 — Generate Structured Resume Content with AI',
+    labelEn: 'Step 3 of 4',
+    labelMy: 'အဆင့် ၃ / ၄',
+    titleEn: 'STEP 3 — Generate Output with AI',
     titleMy: 'STEP 3 — AI နဲ့ Output ထုတ်မယ်',
+    paragraphsEn: [
+      'Paste your prompt and career data into AI tools like ChatGPT, Gemini, Use AI, or Claude to generate the structured content you need for your resume.',
+    ],
+    paragraphsMy: [
+      'ChatGPT, Gemini, Use AI, Claude စတဲ့ AI Tool တွေထဲမှာ Prompt နဲ့ Data ထည့်ပြီး Resume အတွက် လိုအပ်တဲ့ အကြောင်းအရာတွေ ထုတ်ယူမယ်။',
+    ],
+    outputEn: 'Output: Structured Resume Content',
+    outputMy: 'Output: Structured Resume Content',
     altEn:
-      'Step 3 of 4: Paste your prompt and career data into ChatGPT or Gemini to generate structured resume content.',
+      'Step 3 of 4: Paste your prompt and career data into ChatGPT, Gemini, Use AI, or Claude to generate structured resume content.',
     altMy:
-      'အဆင့် ၃ — ChatGPT၊ Gemini စတဲ့ AI Tool များထဲမှာ Prompt နဲ့ Data ထည့်ပြီး Structured Resume Content ထုတ်ယူခြင်း။',
+      'အဆင့် ၃ — ChatGPT၊ Gemini၊ Use AI၊ Claude စတဲ့ AI Tool များထဲမှာ Prompt နဲ့ Data ထည့်ပြီး Structured Resume Content ထုတ်ယူခြင်း။',
   },
   {
+    step: 4,
     id: 'step-4',
     src: '/assets/aistudio/Step-4_36499860.jpeg',
-    labelEn: 'Step 4',
-    labelMy: 'အဆင့် ၄',
-    titleEn: 'Step 4 — Design Your Resume in Canva & Export PDF',
+    labelEn: 'Step 4 of 4',
+    labelMy: 'အဆင့် ၄ / ၄',
+    titleEn: 'STEP 4 — Design Your Resume in Canva',
     titleMy: 'STEP 4 — Canva မှာ Resume Design လုပ်မယ်',
+    paragraphsEn: [
+      'Place the AI-generated content into a Canva Resume Template to create your own polished resume.',
+      'Then carefully review and verify every fact and detail the AI generated before exporting.',
+    ],
+    paragraphsMy: [
+      'AI က ထုတ်ပေးထားတဲ့ Data တွေကို Canva Resume Template ထဲမှာ ထည့်ပြီး ကိုယ်ပိုင် Resume တစ်ခု ဖန်တီးမယ်။',
+      'ပြီးရင် AI က ထုတ်ပေးပြီးတဲ့ အချက်အလက်တွေကို သေချာစစ်မယ်။',
+    ],
+    outputEn: 'Final Output: Professional Resume PDF',
+    outputMy: 'Final Output: ကိုယ်ပိုင် Professional Resume PDF',
     altEn:
       'Step 4 of 4: Place your verified resume content into a Canva Resume Template and export your final Professional Resume PDF.',
     altMy:

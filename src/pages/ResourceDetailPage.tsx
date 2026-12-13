@@ -17,6 +17,7 @@ import { formatDate, formatFileSize, updatePageMeta } from '../lib/format.ts';
 import { IllustrationFrame } from '../components/IllustrationFrame.tsx';
 import { ResponsibleAiNotice } from '../components/ResponsibleAiNotice.tsx';
 import { WorkflowVisualGuide } from '../components/WorkflowVisualGuide.tsx';
+import { PromptsTabPanel } from '../components/PromptsTabPanel.tsx';
 
 export function ResourceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -27,7 +28,6 @@ export function ResourceDetailPage() {
   const [notFound, setNotFound] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [copiedStep, setCopiedStep] = useState<number | null>(null);
   const [copiedAll, setCopiedAll] = useState<boolean>(false);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [downloadNotice, setDownloadNotice] = useState<boolean>(false);
@@ -76,16 +76,6 @@ export function ResourceDetailPage() {
       path: `/resources/${resource.slug}`,
     });
   }, [resource, locale]);
-
-  const handleCopyPrompt = async (step: number, text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedStep(step);
-      window.setTimeout(() => setCopiedStep((prev) => (prev === step ? null : prev)), 2200);
-    } catch {
-      // Fallback ignored silently if clipboard blocked
-    }
-  };
 
   const handleCopyAllPrompts = async () => {
     if (!resource || resource.prompts.length === 0) return;
@@ -372,127 +362,9 @@ export function ResourceDetailPage() {
         <WorkflowVisualGuide />
       )}
 
-      {/* Step-by-Step Prompts Section */}
+      {/* Tabbed Prompts Section (Prompt 1, 2, 3 + Markdown/Normal toggle for Prompt 2) */}
       {resource.prompts.length > 0 && (
-        <section
-          aria-labelledby="prompts-section-heading"
-          className="space-y-8"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#263D75]/12">
-            <div className="space-y-2 max-w-2xl">
-              <h2
-                id="prompts-section-heading"
-                className="font-display text-2xl sm:text-3xl font-bold text-[#263D75]"
-              >
-                {t.detail.promptsHeading}
-              </h2>
-              <p className="text-sm sm:text-base text-[#18264A]/75 leading-relaxed">
-                {t.detail.promptsSubtitle}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleCopyAllPrompts}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl border border-[#263D75]/20 bg-[#FAF7F2] text-[#263D75] text-sm font-medium hover:bg-[#263D75]/6 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {copiedAll ? (
-                <>
-                  <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{t.detail.copiedAll}</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{t.detail.copyAllPrompts}</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          <ol className="space-y-8">
-            {resource.prompts.map((prompt) => {
-              const stepTitle =
-                locale === 'my'
-                  ? prompt.titleMy || prompt.titleEn
-                  : prompt.titleEn;
-              const stepGoal =
-                locale === 'my' ? prompt.goalMy || prompt.goalEn : prompt.goalEn;
-              const stepPromptText =
-                locale === 'my'
-                  ? prompt.promptMy || prompt.promptEn
-                  : prompt.promptEn;
-              const stepTip =
-                locale === 'my' ? prompt.tipMy || prompt.tipEn : prompt.tipEn;
-              const isCopied = copiedStep === prompt.step;
-
-              return (
-                <li
-                  key={prompt.step}
-                  className="rounded-2xl bg-[#FAF7F2] border border-[#263D75]/12 p-6 sm:p-8 space-y-5"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                    <div className="space-y-1.5">
-                      <p className="font-display text-xs font-bold text-[#9E4E16] tabular-nums">
-                        {t.detail.stepLabel(prompt.step)}
-                      </p>
-                      <h3 className="font-display text-xl sm:text-2xl font-bold text-[#263D75]">
-                        {stepTitle.startsWith('Prompt ')
-                          ? stepTitle
-                          : `${String(prompt.step).padStart(2, '0')}. ${stepTitle}`}
-                      </h3>
-                      {stepGoal && (
-                        <p className="text-sm sm:text-[15px] text-[#18264A]/75 leading-relaxed max-w-2xl">
-                          {stepGoal}
-                        </p>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleCopyPrompt(prompt.step, stepPromptText)
-                      }
-                      className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263D75] ${
-                        isCopied
-                          ? 'bg-[#B9C7B4]/55 text-[#18264A]'
-                          : 'bg-[#263D75] text-[#FAF7F2] hover:bg-[#1E3160]'
-                      }`}
-                    >
-                      {isCopied ? (
-                        <>
-                          <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          <span>{t.detail.copied}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          <span>{t.detail.copyPrompt}</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  {/* Clean prompt text block separated with subtle paper tone */}
-                  <div className="rounded-xl bg-[#F5F0E8] border border-[#263D75]/10 p-5">
-                    <pre className="whitespace-pre-wrap font-sans text-sm sm:text-[15px] text-[#18264A] leading-relaxed">
-                      {stepPromptText}
-                    </pre>
-                  </div>
-
-                  {stepTip && (
-                    <p className="text-xs sm:text-sm text-[#18264A]/75 leading-relaxed">
-                      <span className="font-semibold text-[#263D75]">
-                        {t.detail.tipLabel}:
-                      </span>{' '}
-                      {stepTip}
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </section>
+        <PromptsTabPanel resourceTitle={title} prompts={resource.prompts} />
       )}
     </main>
   );
