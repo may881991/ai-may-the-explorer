@@ -1,0 +1,8 @@
+{
+  "name": "May The Explorer — Free Resources",
+  "description": "Free bilingual English and Burmese AI prompt toolkits, beginner guides, productivity templates, and digital safety checklists by May The Explorer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
