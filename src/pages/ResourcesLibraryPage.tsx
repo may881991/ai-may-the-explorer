@@ -8,6 +8,12 @@ import { updatePageMeta } from '../lib/format.ts';
 import { IllustrationFrame } from '../components/IllustrationFrame.tsx';
 import { FeaturedResourceSpotlight } from '../components/FeaturedResourceSpotlight.tsx';
 import { ResourceCard } from '../components/ResourceCard.tsx';
+import {
+  STATIC_CATEGORIES,
+  STATIC_RESOURCES,
+  fetchApiJson,
+  getStaticFilteredResources,
+} from '../lib/public-catalog.ts';
 
 // Temporarily hidden while the library grows; set to true to show the full Browse section by default.
 const SHOW_BROWSE_LIBRARY_SECTION = false;
@@ -68,26 +74,43 @@ export function ResourcesLibraryPage() {
 
       const queryStr = params.toString();
       const [catRes, resList, allRes] = await Promise.all([
-        fetch('/api/categories'),
-        fetch(`/api/resources${queryStr ? `?${queryStr}` : ''}`),
-        queryStr ? fetch('/api/resources') : Promise.resolve(null),
+        fetchApiJson<{ categories: CategoryDTO[] }>('/api/categories'),
+        fetchApiJson<{ resources: ResourceDTO[] }>(
+          `/api/resources${queryStr ? `?${queryStr}` : ''}`,
+        ),
+        queryStr
+          ? fetchApiJson<{ resources: ResourceDTO[] }>('/api/resources')
+          : Promise.resolve(null),
       ]);
+
+      // If hosted on a static-only host where /api/* returns index.html,
+      // gracefully serve the bundled published catalog instead of failing JSON parse.
+      if (
+        (!catRes.ok && catRes.isStaticHostFallback) ||
+        (!resList.ok && resList.isStaticHostFallback)
+      ) {
+        setCategories(STATIC_CATEGORIES);
+        setResources(
+          getStaticFilteredResources({
+            categorySlug: selectedCategory,
+            search: debouncedQuery,
+          }),
+        );
+        setAllPublished(STATIC_RESOURCES);
+        return;
+      }
 
       if (!catRes.ok || !resList.ok) {
         throw new Error(t.library.errorTitle);
       }
 
-      const catData = (await catRes.json()) as { categories: CategoryDTO[] };
-      const resData = (await resList.json()) as { resources: ResourceDTO[] };
-
-      setCategories(catData.categories ?? []);
-      setResources(resData.resources ?? []);
+      setCategories(catRes.data.categories ?? []);
+      setResources(resList.data.resources ?? []);
 
       if (allRes && allRes.ok) {
-        const allData = (await allRes.json()) as { resources: ResourceDTO[] };
-        setAllPublished(allData.resources ?? []);
+        setAllPublished(allRes.data.resources ?? []);
       } else if (!queryStr) {
-        setAllPublished(resData.resources ?? []);
+        setAllPublished(resList.data.resources ?? []);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t.library.errorTitle);

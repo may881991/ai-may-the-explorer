@@ -18,6 +18,10 @@ import { IllustrationFrame } from '../components/IllustrationFrame.tsx';
 import { ResponsibleAiNotice } from '../components/ResponsibleAiNotice.tsx';
 import { WorkflowVisualGuide } from '../components/WorkflowVisualGuide.tsx';
 import { PromptsTabPanel } from '../components/PromptsTabPanel.tsx';
+import {
+  fetchApiJson,
+  getStaticResourceBySlug,
+} from '../lib/public-catalog.ts';
 
 export function ResourceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -43,17 +47,31 @@ export function ResourceDetailPage() {
     setError(null);
 
     try {
-      const res = await fetch(`/api/resources/${encodeURIComponent(slug)}`);
-      if (res.status === 404) {
-        setNotFound(true);
-        setResource(null);
+      const result = await fetchApiJson<{ resource: ResourceDTO }>(
+        `/api/resources/${encodeURIComponent(slug)}`,
+      );
+
+      if (!result.ok && result.isStaticHostFallback) {
+        const fallback = getStaticResourceBySlug(slug);
+        if (!fallback) {
+          setNotFound(true);
+          setResource(null);
+        } else {
+          setResource(fallback);
+        }
         return;
       }
-      if (!res.ok) {
+
+      if (!result.ok) {
+        if (result.status === 404) {
+          setNotFound(true);
+          setResource(null);
+          return;
+        }
         throw new Error(t.library.errorTitle);
       }
-      const data = (await res.json()) as { resource: ResourceDTO };
-      setResource(data.resource);
+
+      setResource(result.data.resource);
     } catch (err) {
       setError(err instanceof Error ? err.message : t.library.errorTitle);
     } finally {

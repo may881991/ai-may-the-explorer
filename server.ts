@@ -616,6 +616,11 @@ async function startServer() {
     },
   );
 
+  // Ensure unmatched /api/* routes always return JSON, never HTML
+  app.all('/api/*', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
   // ---------------- Frontend Serving (Vite dev / Static prod) ----------------
 
   if (process.env['NODE_ENV'] !== 'production') {
